@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+
+    <record id="mrp_purchase_validation_tree_view" model="ir.ui.view">
+        <field name="name">mrp.purchase.validation.tree</field>
+        <field name="model">mrp.purchase.validation</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="purchase_id" readonly="1"/>
+                <field name="provider_id" readonly="1"/>
+                <field name="date" readonly="1"/>
+                <field name="state" widget="badge" decoration-muted="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-success= "state == 'done'" decoration-danger= "state == 'cancel'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="mrp_purchase_validation_form_view" model="ir.ui.view">
+        <field name="name">mrp.purchase.validation.form</field>
+        <field name="model">mrp.purchase.validation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done,cancel" class="statusbar-custom"/>
+                    <button name="action_confirmar" type="object" string="✅ Confirmar (Almacén)" 
+                            class="btn-warning" 
+                            attrs="{'invisible': [('state', '!=', 'draft')]}"
+                            groups="mrp_purchase_validation.group_mrp_purchase_warehouse"
+                            help="Confirmar con firma de almacén"/>
+                    <button name="action_validar" type="object" string="🧪 Validar (Laboratorio)" 
+                            class="btn-primary" 
+                            attrs="{'invisible': [('state', '!=', 'confirmed')]}"
+                            groups="mrp_purchase_validation.group_mrp_purchase_laboratory"
+                            help="Validar con firma de laboratorio"/>
+                    
+                    <!-- Botón de imprimir - solo visible cuando está validado -->
+                    <button name="%(action_report_mrp_purchase_validation)d" type="action" 
+                            string="📄 Imprimir Validación" 
+                            class="btn-success" 
+                            attrs="{'invisible': [('state', '!=', 'done')]}"
+                            help="Imprimir documento de validación con firmas"/>
+                    
+                    <button name="action_cancel" type="object" string="❌ Cancelar" 
+                            class="btn-secondary" 
+                            attrs="{'invisible': [('state', '!=', 'done')]}"
+                            groups="mrp_purchase_validation.group_mrp_purchase_laboratory"/>
+
+                    <button name="action_draft" type="object" string="🔄 Devolver a Borrador" 
+                            class="btn-secondary" 
+                            attrs="{'invisible': [('state', '!=', 'cancel')]}"
+                            groups="mrp_purchase_validation.group_mrp_purchase_laboratory"
+                            help="Devolver a borrador con firma para corregir cantidades"/>
+                </header>
+                <sheet>
+                    <label for="purchase_id" string="Orden de Compra"/>
+                    <h1><field name="purchase_id" readonly="1"/></h1>
+                    <group>
+                        <group>
+                            <field name="provider_id"/>
+                            <field name="stock_picking_id" widget="many2many_tags" string="IN">
+                                <tree editable="bottom">
+                                    <field name="name" readonly="1"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="origin" readonly="1"/>
+                                </tree>
+                            </field>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="productos" string="Productos">
+                            <field name="line_ids" no_label="1">
+                                <tree editable="bottom" limit="15" widget="one2many_search">
+                                    <field name="product_id" readonly="1"/>
+                                    <field name="uom_id" readonly="1"/>
+                                    <field name="quantity" attrs="{'readonly': [('parent.state', 'in', ['confirmed', 'done', 'cancel'])]}"/>
+                                    <field name="purchase_id" readonly="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+</odoo>

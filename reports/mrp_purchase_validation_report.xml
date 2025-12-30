@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Definición del reporte PDF -->
+    <record id="action_report_mrp_purchase_validation" model="ir.actions.report">
+        <field name="name">Validación de Compra UPR</field>
+        <field name="model">mrp.purchase.validation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mrp_purchase_validation.report_mrp_purchase_validation</field>
+        <field name="report_file">mrp_purchase_validation.report_mrp_purchase_validation</field>
+        <field name="binding_model_id" ref="model_mrp_purchase_validation"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Validación UPR - %s' % object.purchase_id.name</field>
+    </record>
+
+    <!-- Template del reporte -->
+    <template id="report_mrp_purchase_validation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <div class="header" style="margin-bottom: 5px; position: relative; width: 100%;">
+                    <h2 style="margin: 0; font-size: 24px; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 8px; display: inline-block; width: 70%;">
+                        VALIDACIÓN DE COMPRA UPR
+                    </h2>
+                    <t t-if="o.state == 'done'">
+                        <div style="position: absolute; right: 0; top: 0; border: 2px solid #2d5f3e; padding: 8px 15px; font-size: 16px; font-weight: bold; color: #2d5f3e; background-color: #f0f8f0;">
+                            VALIDADO
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div style="position: absolute; right: 0; top: 0; border: 2px solid #8b5a00; padding: 8px 15px; font-size: 16px; font-weight: bold; color: #8b5a00; background-color: #fef8e0;">
+                            PENDIENTE
+                        </div>
+                    </t>
+                </div>
+                
+                <div class="article">
+                    <div class="page">
+                        <!-- Información Principal - ANCHO COMPLETO -->
+                        <div style="margin-bottom: 15px; margin-top: 5px; width: 100%;">
+                            <table class="table table-condensed" style="border: 2px solid #333; font-size: 12px; margin: 0; width: 100;">
+                                <tr style="border-top: 2px solid #333;">
+                                    <td style="width: 15%; font-weight: bold; border-right: 1px solid #333; border-top: 2px solid #333; padding: 8px; background-color: #f8f8f8;">Orden de Compra:</td>
+                                    <td style="width: 20%; padding: 8px; border-right: 1px solid #333; border-top: 2px solid #333;"><strong><span t-field="o.purchase_id.name"/></strong></td>
+                                    <td style="width: 10%; font-weight: bold; border-right: 1px solid #333; border-top: 2px solid #333; padding: 8px; background-color: #f8f8f8;">Estado:</td>
+                                    <td style="width: 15%; padding: 8px; border-right: 1px solid #333; border-top: 2px solid #333;">
+                                        <span t-if="o.state == 'draft'">Borrador</span>
+                                        <span t-elif="o.state == 'confirmed'">Confirmado</span>
+                                        <span t-elif="o.state == 'done'"><strong style="color: #2d5f3e;">Completado</strong></span>
+                                    </td>
+                                    <td style="width: 10%; font-weight: bold; padding: 8px; background-color: #f8f8f8; border-right: 1px solid #333; border-top: 2px solid #333;">Fecha:</td>
+                                    <td style="width: 30%; padding: 8px; border-top: 2px solid #333;"><span t-field="o.date"/></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; border-right: 1px solid #333; padding: 8px; background-color: #f8f8f8;">Proveedor:</td>
+                                    <td style="padding: 8px; border-right: 1px solid #333;"><span t-field="o.provider_id.name"/></td>
+                                    <td style="font-weight: bold; border-right: 1px solid #333; padding: 8px; background-color: #f8f8f8;">IN:</td>
+                                    <td style="padding: 8px;" colspan="3">
+                                        <span t-foreach="o.stock_picking_id" t-as="picking">
+                                            <strong><span t-field="picking.name"/></strong>
+                                            <t t-if="not picking_last">, </t>
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Productos MRP - ANCHO COMPLETO -->
+                        <div style="margin-bottom: 20px; width: 100%;">
+                            <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 5px;">
+                                PRODUCTOS UPR VALIDADOS (<span t-esc="len(o.line_ids)"/> productos)
+                            </h4>
+                            
+                            <table class="table table-condensed" style="border: 1px solid #333; font-size: 11px; width: 100%; margin: 0;">
+                                <thead>
+                                    <tr style="background-color: #f0f0f0;">
+                                        <th style="border: 1px solid #333; padding: 6px; font-weight: bold; width: 40%;">Producto</th>
+                                        <th style="border: 1px solid #333; padding: 6px; font-weight: bold; width: 20%; text-align: center;">Código</th>
+                                        <th style="border: 1px solid #333; padding: 6px; font-weight: bold; width: 15%; text-align: right;">Cantidad</th>
+                                        <th style="border: 1px solid #333; padding: 6px; font-weight: bold; width: 15%; text-align: center;">Unidad</th>
+                                        <th style="border: 1px solid #333; padding: 6px; font-weight: bold; width: 10%; text-align: center;">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.line_ids" t-as="line">
+                                        <td style="border: 1px solid #333; padding: 4px;"><span t-field="line.product_id.name"/></td>
+                                        <td style="border: 1px solid #333; padding: 4px; text-align: center;"><span t-field="line.product_id.default_code"/></td>
+                                        <td style="border: 1px solid #333; padding: 4px; text-align: right;"><span t-field="line.quantity"/></td>
+                                        <td style="border: 1px solid #333; padding: 4px; text-align: center;"><span t-field="line.uom_id.name"/></td>
+                                        <td style="border: 1px solid #333; padding: 4px; text-align: center;">✓</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Validaciones de Laboratorio -->
+                        <div style="margin-bottom: 20px; width: 100%;">
+                            <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 5px;">
+                                VALIDACIONES DE LABORATORIO
+                            </h4>
+                            
+                            <table class="table table-condensed" style="border: 1px solid #333; font-size: 12px; width: 100%; margin: 0 0 15px 0;">
+                                <tr>
+                                    <td style="width: 40%; font-weight: bold; border-right: 1px solid #333; padding: 8px; background-color: #f8f8f8;">
+                                        Material cumple cantidad/descripción:
+                                    </td>
+                                    <td style="width: 10%; padding: 8px; border-right: 1px solid #333; text-align: center;">
+                                        <t t-if="o.lab_material_complies == 'yes'">
+                                            <span style="color: #2d5f3e; font-weight: bold;">✓ SÍ</span>
+                                        </t>
+                                        <t t-elif="o.lab_material_complies == 'no'">
+                                            <span style="color: #d32f2f; font-weight: bold;">✗ NO</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span style="color: #666; font-style: italic;">Sin evaluar</span>
+                                        </t>
+                                    </td>
+                                    <td style="width: 50%; padding: 8px;">
+                                        <t t-if="o.lab_material_notes">
+                                            <span t-field="o.lab_material_notes"/>
+                                        </t>
+                                        <t t-else="">
+                                            <span style="color: #666; font-style: italic;">Sin observaciones</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr style="background-color: #f9f9f9;">
+                                    <td style="font-weight: bold; border-right: 1px solid #333; padding: 8px; background-color: #f8f8f8;">
+                                        Buen estado:
+                                    </td>
+                                    <td style="padding: 8px; border-right: 1px solid #333; text-align: center;">
+                                        <t t-if="o.lab_good_condition == 'yes'">
+                                            <span style="color: #2d5f3e; font-weight: bold;">✓ SÍ</span>
+                                        </t>
+                                        <t t-elif="o.lab_good_condition == 'no'">
+                                            <span style="color: #d32f2f; font-weight: bold;">✗ NO</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span style="color: #666; font-style: italic;">Sin evaluar</span>
+                                        </t>
+                                    </td>
+                                    <td style="padding: 8px;">
+                                        <t t-if="o.lab_condition_notes">
+                                            <span t-field="o.lab_condition_notes"/>
+                                        </t>
+                                        <t t-else="">
+                                            <span style="color: #666; font-style: italic;">Sin observaciones</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; border-right: 1px solid #333; padding: 8px; background-color: #f8f8f8;">
+                                        Fecha de vencimiento:
+                                    </td>
+                                    <td style="padding: 8px; border-right: 1px solid #333; text-align: center;">
+                                        <t t-if="o.lab_expiration_complies == 'yes'">
+                                            <span style="color: #2d5f3e; font-weight: bold;">✓ SÍ</span>
+                                        </t>
+                                        <t t-elif="o.lab_expiration_complies == 'no'">
+                                            <span style="color: #d32f2f; font-weight: bold;">✗ NO</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span style="color: #666; font-style: italic;">Sin evaluar</span>
+                                        </t>
+                                    </td>
+                                    <td style="padding: 8px;">
+                                        <t t-if="o.lab_expiration_date">
+                                            <strong>Fecha:</strong> <span t-field="o.lab_expiration_date"/>
+                                        </t>
+                                        <t t-else="">
+                                            <span style="color: #666; font-style: italic;">Sin fecha registrada</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr style="background-color: #f9f9f9;">
+                                    <td style="font-weight: bold; border-right: 1px solid #333; padding: 8px; background-color: #f8f8f8;">
+                                        Observaciones de laboratorio:
+                                    </td>
+                                    <td colspan="2" style="padding: 8px;">
+                                        <t t-if="o.lab_observations">
+                                            <span t-field="o.lab_observations"/>
+                                        </t>
+                                        <t t-else="">
+                                            <span style="color: #666; font-style: italic;">Sin observaciones adicionales</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div style="margin-bottom: 20px; width: 100%;">
+                            
+                            <!-- Título de Firmas -->
+                            <h4 style="margin: 0 0 10px 0; font-size: 14px; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 5px;">
+                                FIRMAS DE VALIDACIÓN
+                            </h4>
+                            
+                            <!-- Firmas en el mismo renglón -->
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <!-- Firma de Almacén -->
+                                    <td style="width: 50%; padding-right: 5px; vertical-align: top;">
+                                        <div style="border: 1px solid #333; padding: 10px; height: 220px;">
+                                            <div style="text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 12px;">
+                                                ALMACÉN - CONFIRMACIÓN
+                                            </div>
+                                            <div style="text-align: center; height: 130px; border: 1px dashed #666; margin-bottom: 10px; display: flex; align-items: center; justify-content: center;">
+                                                <t t-set="firma_almacen" t-value="o.env['ir.attachment'].search([('res_model', '=', 'mrp.purchase.validation'), ('res_id', '=', o.id), ('name', 'like', 'Firma_Almacen_')], limit=1)"/>
+                                                <t t-if="firma_almacen">
+                                                    <img t-att-src="'/web/content/%s' % firma_almacen.id" 
+                                                         style="max-width: 320px; max-height: 125px; width: auto; height: auto;"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <span style="color: #666; font-style: italic; font-size: 11px;">Sin firma</span>
+                                                </t>
+                                            </div>
+                                            
+                                            <div style="text-align: center; font-size: 10px;">
+                                                <strong>Fecha:</strong> <span t-field="o.date_signature_warehouse"/><br/>
+                                                <t t-if="o.nombre_almacen">
+                                                    <strong><span t-field="o.nombre_almacen"/></strong>
+                                                </t>
+                                                <t t-else="">
+                                                    <span style="color: #666; font-style: italic;">Sin nombre registrado</span>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- Firma de Laboratorio -->
+                                    <td style="width: 50%; padding-left: 5px; vertical-align: top;">
+                                        <div style="border: 1px solid #333; padding: 10px; height: 220px;">
+                                            <div style="text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 12px;">
+                                                LABORATORIO - VALIDACIÓN
+                                            </div>
+                                            <div style="text-align: center; height: 130px; border: 1px dashed #666; margin-bottom: 10px; display: flex; align-items: center; justify-content: center;">
+                                                <t t-set="firma_laboratorio" t-value="o.env['ir.attachment'].search([('res_model', '=', 'mrp.purchase.validation'), ('res_id', '=', o.id), ('name', 'like', 'Firma_Laboratorio_')], limit=1)"/>
+                                                <t t-if="firma_laboratorio">
+                                                    <img t-att-src="'/web/content/%s' % firma_laboratorio.id" 
+                                                         style="max-width: 320px; max-height: 125px; width: auto; height: auto;"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <span style="color: #666; font-style: italic; font-size: 11px;">Sin firma</span>
+                                                </t>
+                                            </div>
+                                            
+                                            <div style="text-align: center; font-size: 10px;">
+                                                <strong>Fecha:</strong> <span t-field="o.date_signature_meteorologie"/><br/>
+                                                <t t-if="o.nombre_laboratorio">
+                                                    <strong><span t-field="o.nombre_laboratorio"/></strong>
+                                                </t>
+                                                <t t-else="">
+                                                    <span style="color: #666; font-style: italic;">Sin nombre registrado</span>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Pie de página compacto - ANCHO COMPLETO -->
+                        <div style="margin-top: 15px; border-top: 1px solid #333; padding-top: 10px; width: 100%;">
+                            <table style="width: 100%; font-size: 10px;">
+                                <tr>
+                                    <td style="width: 70%; vertical-align: top;">
+                                        <strong>Descripción:</strong> Validación de productos UPR (subgrupo 1002 - INSUMOS PARA ELASTOMEROS) mediante firmas digitales autorizadas.<br/>
+                                        <strong>Referencia:</strong> <span t-field="o.reference"/>
+                                    </td>
+                                    <td style="width: 30%; text-align: right; vertical-align: top;">
+                                        <strong>Generado:</strong> <span t-esc="datetime.datetime.now().strftime('%d/%m/%Y %H:%M')"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

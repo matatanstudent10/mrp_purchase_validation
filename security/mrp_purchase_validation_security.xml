@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Categoría principal para validación de compras -->
+    <record model="ir.module.category" id="module_category_mrp_purchase_validation">
+        <field name="name">Validación de Productos de Compras</field>
+        <field name="description">Permisos para validar productos MRP en órdenes de compra</field>
+        <field name="sequence">16</field>
+    </record>
+
+    <!-- Grupo: Personal de Almacén -->
+    <record model="res.groups" id="group_mrp_purchase_warehouse">
+        <field name="name">Personal de Almacén</field>
+        <field name="category_id" ref="module_category_mrp_purchase_validation"/>
+        <field name="comment">Puede confirmar validaciones MRP (firma de almacén)</field>
+    </record>
+
+    <!-- Grupo: Personal de Laboratorio -->
+    <record model="res.groups" id="group_mrp_purchase_laboratory">
+        <field name="name">Personal de Laboratorio</field>
+        <field name="category_id" ref="module_category_mrp_purchase_validation"/>
+        <field name="comment">Puede validar completamente las validaciones MRP (firma de laboratorio)</field>
+    </record>
+
+</odoo>

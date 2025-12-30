@@ -1,0 +1,94 @@
+/* CSS mejorado para signature_wizard.css */
+/* Clases con nombres únicos para evitar conflictos */
+
+/* Estilos específicos para el wizard de firmas MRP */
+.mrp_signature_widget {
+    border-radius: 8px !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+}
+
+.mrp_signature_widget canvas {
+    border-radius: 6px !important;
+}
+
+/* Botones específicos del wizard MRP */
+.mrp_btn_success {
+    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3) !important;
+    transition: all 0.3s ease !important;
+    background: linear-gradient(135deg, #4caf50 0%, #66bb6a 100%) !important;
+    border: none !important;
+    color: white !important;
+    font-weight: bold !important;
+}
+
+.mrp_btn_success:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4) !important;
+}
+
+.mrp_btn_warning {
+    background: linear-gradient(135deg, #ff9800 0%, #ffa726 100%) !important;
+    border: none !important;
+    color: white !important;
+    font-weight: bold !important;
+    box-shadow: 0 3px 8px rgba(255, 152, 0, 0.3) !important;
+    transition: all 0.3s ease !important;
+}
+
+.mrp_btn_warning:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 5px 12px rgba(255, 152, 0, 0.4) !important;
+}
+
+/* Etiquetas de campos específicas del wizard MRP */
+.mrp_wizard_label {
+    font-weight: 600 !important;
+    color: #424242 !important;
+}
+
+/* Contenedores de firma específicos */
+.mrp_signature_container {
+    transition: transform 0.2s ease;
+    border-radius: 12px !important;
+}
+
+.mrp_signature_container:hover {
+    transform: translateY(-1px);
+}
+
+/* Contenedor de almacén */
+.mrp_almacen_container {
+    background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%) !important;
+    border: 2px solid #ce93d8 !important;
+}
+
+/* Contenedor de laboratorio */
+.mrp_laboratorio_container {
+    background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%) !important;
+    border: 2px solid #81c784 !important;
+}
+
+/* Headers específicos */
+.mrp_almacen_header {
+    color: #7b1fa2 !important;
+    font-weight: 600 !important;
+}
+
+.mrp_laboratorio_header {
+    color: #388e3c !important;
+    font-weight: 600 !important;
+}
+
+/* Campos de input específicos del wizard */
+.mrp_input_field {
+    padding: 8px !important;
+    border-radius: 6px !important;
+    background-color: white !important;
+    border: 2px solid #ddd !important;
+    transition: border-color 0.3s ease !important;
+}
+
+.mrp_input_field:focus {
+    border-color: #4caf50 !important;
+    box-shadow: 0 0 5px rgba(76, 175, 80, 0.3) !important;
+}

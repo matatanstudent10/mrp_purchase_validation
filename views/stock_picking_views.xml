@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_inherit_validacion" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.validacion</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_picking_move_tree']" position="before">
+                <field name="in_mrp_purchase_validation" invisible="1"/>
+                <field name="mrp_validation_done" invisible="1"/>
+                <field name="is_in_mrp" invisible="1"/>
+                <field name="mrp_purchase_validation_id" invisible="1"/>
+                <field name="mrp_backorders_pending" invisible="1"/>
+                <button name="open_mrp_purchase_validation"
+                        type="object"
+                        string="Validación insumos UPR"
+                        class="oe_stat_button"
+                        icon="fa-clipboard"
+                        attrs="{'invisible': [('in_mrp_purchase_validation', '=', False)]}"/>
+            </xpath>
+           
+            <!-- Anuncio para validación pendiente -->
+            <xpath expr="//field[@name='priority']" position="before">
+                <div class="alert alert-info" 
+                     role="alert"
+                     attrs="{'invisible': ['|', ('is_in_mrp', '=', False), ('mrp_validation_done', '=', True)]}"
+                     style="margin: 10px 0; padding: 12px 15px; border-radius: 8px; background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-left: 4px solid #ffc107;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fa fa-exclamation-triangle fa-lg" 
+                           title="Validación pendiente"
+                           style="color: #ffc107; margin-right: 12px;"></i>
+                        <div>
+                            <h4 style="margin: 0 0 5px 0; color: #495057; font-weight: 600; font-size: 15px;">
+                                ⚠️ Validación de insumos requerida
+                            </h4>
+                            <p style="margin: 0; color: #6c757d; font-size: 13px;">
+                                Esta entrada contiene <strong>productos UPR</strong> que requieren validación antes de procesar. 
+                                Utilice el botón <strong>"Validación insumos UPR"</strong> para continuar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+            
+            <!-- Anuncio para validación completada -->
+            <xpath expr="//field[@name='priority']" position="before">
+                <div class="alert alert-success" 
+                     role="alert"
+                     attrs="{'invisible': ['|', ('is_in_mrp', '=', False), '|', ('mrp_validation_done', '=', False), ('mrp_backorders_pending', '=', True)]}"
+                     style="margin: 10px 0; padding: 12px 15px; border-radius: 8px; background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); border-left: 4px solid #28a745;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fa fa-check-circle fa-lg" 
+                           title="Validación completada"
+                           style="color: #28a745; margin-right: 12px;"></i>
+                        <div>
+                            <h4 style="margin: 0 0 5px 0; color: #155724; font-weight: 600; font-size: 15px;">
+                                ✅ Validación de insumos completada
+                            </h4>
+                            <p style="margin: 0; color: #155724; font-size: 13px;">
+                                Los <strong>productos UPR</strong> han sido validados correctamente. 
+                                Puede proceder con la recepción.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+            
+            <!-- Anuncio para backorders pendientes -->
+            <xpath expr="//field[@name='priority']" position="before">
+                <div class="alert alert-warning" 
+                     role="alert"
+                     attrs="{'invisible': ['|', ('is_in_mrp', '=', False), '|', ('mrp_validation_done', '=', False), ('mrp_backorders_pending', '=', False)]}"
+                     style="margin: 10px 0; padding: 12px 15px; border-radius: 8px; background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%); border-left: 4px solid #ffc107;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fa fa-clock-o fa-lg" 
+                           title="Backorders pendientes"
+                           style="color: #856404; margin-right: 12px;"></i>
+                        <div>
+                            <h4 style="margin: 0 0 5px 0; color: #856404; font-weight: 600; font-size: 15px;">
+                                🔄 Validación completada - Backorders pendientes
+                            </h4>
+                            <p style="margin: 0; color: #856404; font-size: 13px;">
+                                Esta validación está completada, pero hay <strong>backorders pendientes</strong> de la misma orden de compra
+                                que requieren validación antes de procesar completamente.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+           
+            <!-- Modificar el botón original de validar para que sea invisible si hay validación MRP pero no está completada O si ya está done -->
+            <xpath expr="//button[@name='button_validate']" position="attributes">
+                <attribute name="attrs">{'invisible': ['|', ('state', '=', 'done'), '&amp;', ('in_mrp_purchase_validation', '=', True), ('mrp_validation_done', '=', False)]}</attribute>
+            </xpath>
+            
+        </field>
+    </record>
+</odoo>
